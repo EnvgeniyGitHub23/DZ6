@@ -1,32 +1,28 @@
 package ru.homework.dz6
 
 import android.os.Bundle
-import android.os.SystemClock
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.navigation.fragment.NavHostFragment
+import androidx.navigation.ui.setupWithNavController
+import ru.homework.dz6.databinding.ActivityMainBinding
 
 class MainActivity : AppCompatActivity() {
 
-
-    private var startTime = 0L
-    private val splashDurationMs = 2000L  // 2 секунды
+    private lateinit var binding: ActivityMainBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        val splashScreen = installSplashScreen()
+        installSplashScreen()
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
-        startTime = SystemClock.uptimeMillis()
+        // Достаём NavController из NavHostFragment
+        val navHostFragment = supportFragmentManager
+            .findFragmentById(R.id.nav_host_fragment) as NavHostFragment
+        val navController = navHostFragment.navController
 
-
-        splashScreen.setKeepOnScreenCondition {
-            SystemClock.uptimeMillis() - startTime < splashDurationMs
-        }
-
-        if (savedInstanceState == null) {
-            supportFragmentManager.beginTransaction()
-                .replace(R.id.fragmentContainer, FormFragment())
-                .commit()
-        }
+        // Связываем BottomNavigationView с NavController
+        binding.bottomNav.setupWithNavController(navController)
     }
 }

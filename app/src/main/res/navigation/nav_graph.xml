@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/formFragment">
+
+    <fragment
+        android:id="@+id/formFragment"
+        android:name="ru.homework.dz6.FormFragment"
+        android:label="Форма">
+        <action
+            android:id="@+id/action_form_to_second"
+            app:destination="@id/secondFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/secondFragment"
+        android:name="ru.homework.dz6.SecondFragment"
+        android:label="Второй" />
+
+    <fragment
+        android:id="@+id/thirdFragment"
+        android:name="ru.homework.dz6.ThirdFragment"
+        android:label="Третий" />
+
+</navigation>
