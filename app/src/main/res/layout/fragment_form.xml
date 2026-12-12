@@ -11,6 +11,16 @@
         android:orientation="vertical"
         android:padding="24dp">
 
+        <com.airbnb.lottie.LottieAnimationView
+            android:id="@+id/lottieForm"
+            android:layout_width="140dp"
+            android:layout_height="140dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="16dp"
+            app:lottie_fileName="lottie/pulse.json"
+            app:lottie_autoPlay="true"
+            app:lottie_loop="true" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
