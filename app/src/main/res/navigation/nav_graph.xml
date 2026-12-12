@@ -16,7 +16,11 @@
     <fragment
         android:id="@+id/secondFragment"
         android:name="ru.homework.dz6.SecondFragment"
-        android:label="Второй" />
+        android:label="Второй">
+        <action
+            android:id="@+id/action_second_to_third"
+            app:destination="@id/thirdFragment" />
+    </fragment>
 
     <fragment
         android:id="@+id/thirdFragment"
