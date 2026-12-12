@@ -1,6 +1,7 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    alias(libs.plugins.kotlin.kapt)
 }
 
 android {
@@ -34,6 +35,12 @@ dependencies {
     implementation("androidx.fragment:fragment-ktx:1.8.5")
     implementation("androidx.core:core-splashscreen:1.2.0")
     implementation("com.airbnb.android:lottie:6.4.1")
+
+    // Room (база данных SQLite)
+    val room_version = "2.6.1"
+    implementation("androidx.room:room-runtime:$room_version")
+    implementation("androidx.room:room-ktx:$room_version")
+    kapt("androidx.room:room-compiler:$room_version")
 
     val nav_version = "2.8.5"
     implementation("androidx.navigation:navigation-fragment-ktx:$nav_version")

@@ -1,12 +1,15 @@
 package ru.homework.dz6
 
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import ru.homework.dz6.databinding.FragmentSecondBinding
+import java.util.concurrent.Executors
 
 class SecondFragment : Fragment() {
 
@@ -16,6 +19,10 @@ class SecondFragment : Fragment() {
     private var questions: List<Question> = emptyList()
     private var currentIndex = 0
     private val answers = mutableListOf<Int>() // индексы выбранных вариантов (0,1,2)
+
+    // Room  работает с БД не из главного потока
+    private val executor = Executors.newSingleThreadExecutor()
+    private val mainHandler = Handler(Looper.getMainLooper())
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -29,8 +36,18 @@ class SecondFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // вопросы из SQLite
-        questions = QuestionDatabaseHelper(requireContext()).getQuestions()
+        // вопросы из Room (в фоновом потоке)
+        val appContext = requireContext().applicationContext
+        executor.execute {
+            val db = AppDatabase.get(appContext)
+            db.seedStubs()
+            val loaded = db.questionDao().getQuestions()
+            mainHandler.post {
+                if (_binding == null) return@post
+                questions = loaded
+                showQuestion()
+            }
+        }
 
         // после выбора варианта  показываем следующий вопрос
         binding.answerRadioGroup.setOnCheckedChangeListener { _, checkedId ->
@@ -45,8 +62,6 @@ class SecondFragment : Fragment() {
             currentIndex++
             showQuestion()
         }
-
-        showQuestion()
     }
 
     private fun showQuestion() {
@@ -66,6 +81,7 @@ class SecondFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        executor.shutdown()
         _binding = null
     }
 }
