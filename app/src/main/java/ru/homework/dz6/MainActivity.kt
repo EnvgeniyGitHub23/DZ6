@@ -24,5 +24,17 @@ class MainActivity : AppCompatActivity() {
 
         // Связываем BottomNavigationView с NavController
         binding.bottomNav.setupWithNavController(navController)
+
+        // Явная обработка тапов по вкладкам
+        binding.bottomNav.setOnItemSelectedListener { item ->
+            val destId = item.itemId
+            if (navController.currentDestination?.id == destId) {
+                navController.popBackStack(destId, true)
+                navController.navigate(destId)
+            } else {
+                navController.navigate(destId)
+            }
+            true
+        }
     }
 }

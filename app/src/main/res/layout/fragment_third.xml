@@ -26,6 +26,14 @@
             android:text="Результаты теста"
             android:textAppearance="?attr/textAppearanceHeadlineMedium" />
 
+        <TextView
+            android:id="@+id/resultText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Чтобы узнать результат, пройдите тест"
+            android:textAppearance="?attr/textAppearanceBodyLarge" />
+
     </LinearLayout>
 
 </FrameLayout>

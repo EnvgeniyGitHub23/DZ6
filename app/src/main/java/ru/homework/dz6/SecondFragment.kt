@@ -1,5 +1,6 @@
 package ru.homework.dz6
 
+import android.content.Context
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -18,10 +19,12 @@ class SecondFragment : Fragment() {
 
     private var questions: List<Question> = emptyList()
     private var currentIndex = 0
+    private var score = 0 // сумма баллов за правильные ответы
     private val answers = mutableListOf<Int>() // индексы выбранных вариантов (0,1,2)
 
-    // Room  работает с БД не из главного потока
-    private val executor = Executors.newSingleThreadExecutor()
+    // Room работает с БД не из главного потока
+    // пул пересоздаётся при каждом входе
+    private var executor = Executors.newSingleThreadExecutor()
     private val mainHandler = Handler(Looper.getMainLooper())
 
     override fun onCreateView(
@@ -36,11 +39,18 @@ class SecondFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        // при входе на второй экран тест начинается сначала
+        currentIndex = 0
+        score = 0
+        answers.clear()
+        binding.answerRadioGroup.clearCheck()
+        executor = Executors.newSingleThreadExecutor()
+
         // вопросы из Room (в фоновом потоке)
         val appContext = requireContext().applicationContext
         executor.execute {
             val db = AppDatabase.get(appContext)
-            db.seedStubs()
+            db.seedQuestions()
             val loaded = db.questionDao().getQuestions()
             mainHandler.post {
                 if (_binding == null) return@post
@@ -49,7 +59,7 @@ class SecondFragment : Fragment() {
             }
         }
 
-        // после выбора варианта  показываем следующий вопрос
+        // после выбора варианта: баллы за правильный ответ, затем следующий вопрос
         binding.answerRadioGroup.setOnCheckedChangeListener { _, checkedId ->
             if (checkedId == -1) return@setOnCheckedChangeListener
             val selected = when (checkedId) {
@@ -58,6 +68,8 @@ class SecondFragment : Fragment() {
                 R.id.optionC -> 2
                 else -> return@setOnCheckedChangeListener
             }
+            val q = questions[currentIndex]
+            if (selected == q.correctOption) score += q.points // если верный ответ
             answers.add(selected)
             currentIndex++
             showQuestion()
@@ -66,7 +78,12 @@ class SecondFragment : Fragment() {
 
     private fun showQuestion() {
         if (currentIndex >= questions.size) {
-            // когда все вопросы отвечены -> переходиим на третий экран
+            // все вопросы отвечены -> сохраняем результат и переходим на третий экран
+            requireContext().getSharedPreferences("user_data", Context.MODE_PRIVATE)
+                .edit()
+                .putBoolean("test_done", true)
+                .putInt("test_score", score)
+                .apply()
             findNavController().navigate(R.id.action_second_to_third)
             return
         }
