@@ -28,7 +28,7 @@ class ThirdFragment : Fragment() {
         // сообщение зависит от набранных баллов
         val prefs = requireContext().getSharedPreferences("user_data", Context.MODE_PRIVATE)
         binding.resultText.text = if (!prefs.getBoolean("test_done", false)) {
-            "Чтобы узнать результат, пройдите тест"
+            "Чтобы узнать результат, завершите тест"
         } else {
             val score = prefs.getInt("test_score", 0)
             val max = 11 // сумма баллов всех вопросов

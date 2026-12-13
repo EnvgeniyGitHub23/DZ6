@@ -46,6 +46,13 @@ class SecondFragment : Fragment() {
         binding.answerRadioGroup.clearCheck()
         executor = Executors.newSingleThreadExecutor()
 
+        // тест заново -> старый результат больше недействителен,
+        // на третьем экране будет надпись про завершение теста
+        requireContext().getSharedPreferences("user_data", Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean("test_done", false)
+            .apply()
+
         // вопросы из Room (в фоновом потоке)
         val appContext = requireContext().applicationContext
         executor.execute {
@@ -94,6 +101,11 @@ class SecondFragment : Fragment() {
         binding.optionB.text = q.optionB
         binding.optionC.text = q.optionC
         binding.answerRadioGroup.clearCheck()
+
+        // скриншоты кода для 1 и 3 вопроса
+        binding.q1Image.visibility = if (q.id == 1) View.VISIBLE else View.GONE
+        binding.q3Image1.visibility = if (q.id == 3) View.VISIBLE else View.GONE
+        binding.q3Image2.visibility = if (q.id == 3) View.VISIBLE else View.GONE
     }
 
     override fun onDestroyView() {
